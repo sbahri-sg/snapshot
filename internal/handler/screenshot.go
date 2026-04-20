@@ -76,7 +76,7 @@ func (h *ScreenshotHandler) Take(c fiber.Ctx) error {
 		if _, ok := model.GetDevice(req.Device); !ok {
 			return c.Status(400).JSON(fiber.Map{
 				"error":   "unknown device",
-				"devices": model.ListDevices(),
+				"devices": model.ListDeviceNames(),
 			})
 		}
 	}
@@ -154,6 +154,7 @@ func (h *ScreenshotHandler) GetStatus(c fiber.Ctx) error {
 
 func (h *ScreenshotHandler) ListDevices(c fiber.Ctx) error {
 	return c.JSON(fiber.Map{
-		"devices": model.Devices,
+		"devices":    model.ListDevices(),
+		"total":      len(model.Devices),
 	})
 }
