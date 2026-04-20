@@ -48,16 +48,17 @@ func (p *Processor) HandleScreenshot(ctx context.Context, t *asynq.Task) error {
 	}
 
 	imgData, durationMs, err := p.pool.Capture(CaptureOptions{
-		URL:      payload.URL,
-		Width:    payload.Width,
-		Height:   payload.Height,
-		DPR:      float64(payload.DPR),
-		FullPage: payload.FullPage,
-		Format:   format,
-		Quality:  quality,
-		Device:   payload.Device,
-		WaitFor:  payload.WaitFor,
-		DelayMs:  payload.DelayMs,
+		URL:       payload.URL,
+		Width:     payload.Width,
+		Height:    payload.Height,
+		DPR:       float64(payload.DPR),
+		FullPage:  payload.FullPage,
+		Format:    format,
+		Quality:   quality,
+		Device:    payload.Device,
+		WaitUntil: payload.WaitUntil,
+		WaitFor:   payload.WaitFor,
+		DelayMs:   payload.DelayMs,
 	})
 	if err != nil {
 		p.screenshotRepo.UpdateStatus(ctx, payload.JobID, model.StatusFailed, "", 0, 0, err.Error())

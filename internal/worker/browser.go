@@ -53,18 +53,19 @@ func (p *BrowserPool) Close() {
 }
 
 type CaptureOptions struct {
-	URL      string
-	Width    int
-	Height   int
-	DPR      float64
-	FullPage bool
-	Format   string
-	Quality  int
-	Device   string
-	WaitFor  string
-	DelayMs  int
-	Mobile   bool
-	UA       string
+	URL       string
+	Width     int
+	Height    int
+	DPR       float64
+	FullPage  bool
+	Format    string
+	Quality   int
+	Device    string
+	WaitUntil string // navigation event: load, domcontentloaded, networkidle0, networkidle2
+	WaitFor   string // CSS selector to wait for
+	DelayMs   int
+	Mobile    bool
+	UA        string
 }
 
 func (p *BrowserPool) Capture(opts CaptureOptions) ([]byte, int, error) {
@@ -114,14 +115,23 @@ func (p *BrowserPool) Capture(opts CaptureOptions) ([]byte, int, error) {
 		return nil, 0, fmt.Errorf("navigation failed: %w", err)
 	}
 
-	// Wait strategy
-	switch opts.WaitFor {
+	// Wait strategy (wait_until)
+	switch opts.WaitUntil {
 	case "networkidle0", "networkidle":
+		page.MustWaitIdle()
+	case "networkidle2":
 		page.MustWaitIdle()
 	case "domcontentloaded":
 		page.MustWaitDOMStable()
+	case "load":
+		page.MustWaitLoad()
 	default:
 		page.MustWaitLoad()
+	}
+
+	// Wait for CSS selector (wait_for)
+	if opts.WaitFor != "" {
+		page.MustElement(opts.WaitFor)
 	}
 
 	// Additional delay

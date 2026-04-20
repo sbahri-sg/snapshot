@@ -11,18 +11,27 @@ const (
 	StatusFailed     ScreenshotStatus = "failed"
 )
 
+// Valid wait_until values
+const (
+	WaitLoad             = "load"
+	WaitDOMContentLoaded = "domcontentloaded"
+	WaitNetworkIdle0     = "networkidle0"
+	WaitNetworkIdle2     = "networkidle2"
+)
+
 type ScreenshotRequest struct {
-	URL      string `json:"url"`
-	Width    int    `json:"width,omitempty"`
-	Height   int    `json:"height,omitempty"`
-	Format   string `json:"format,omitempty"`
-	FullPage bool   `json:"full_page,omitempty"`
-	Device   string `json:"device,omitempty"`
-	WaitFor  string `json:"wait_for,omitempty"`
-	DelayMs  int    `json:"delay_ms,omitempty"`
-	DPR      int    `json:"dpr,omitempty"`
-	Quality  int    `json:"quality,omitempty"`
-	Response string `json:"response,omitempty"`
+	URL       string `json:"url"`
+	Width     int    `json:"width,omitempty"`
+	Height    int    `json:"height,omitempty"`
+	Format    string `json:"format,omitempty"`
+	FullPage  bool   `json:"full_page,omitempty"`
+	Device    string `json:"device,omitempty"`
+	WaitUntil string `json:"wait_until,omitempty"`
+	WaitFor   string `json:"wait_for,omitempty"` // CSS selector to wait for
+	DelayMs   int    `json:"delay_ms,omitempty"`
+	DPR       int    `json:"dpr,omitempty"`
+	Quality   int    `json:"quality,omitempty"`
+	Response  string `json:"response,omitempty"`
 }
 
 type Screenshot struct {

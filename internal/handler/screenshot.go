@@ -44,6 +44,9 @@ func (h *ScreenshotHandler) Take(c fiber.Ctx) error {
 	if waitFor := c.Query("wait_for"); waitFor != "" {
 		req.WaitFor = waitFor
 	}
+	if waitUntil := c.Query("wait_until"); waitUntil != "" {
+		req.WaitUntil = waitUntil
+	}
 
 	if req.URL == "" {
 		return c.Status(400).JSON(fiber.Map{"error": "url is required"})
@@ -69,6 +72,20 @@ func (h *ScreenshotHandler) Take(c fiber.Ctx) error {
 	// Validate format
 	if req.Format != "png" && req.Format != "jpeg" {
 		return c.Status(400).JSON(fiber.Map{"error": "format must be 'png' or 'jpeg'"})
+	}
+
+	// Validate wait_until
+	if req.WaitUntil != "" {
+		validWaits := map[string]bool{
+			"load": true, "domcontentloaded": true,
+			"networkidle0": true, "networkidle2": true,
+		}
+		if !validWaits[req.WaitUntil] {
+			return c.Status(400).JSON(fiber.Map{
+				"error":         "invalid wait_until value",
+				"valid_values":  []string{"load", "domcontentloaded", "networkidle0", "networkidle2"},
+			})
+		}
 	}
 
 	// Validate device
@@ -101,18 +118,19 @@ func (h *ScreenshotHandler) Take(c fiber.Ctx) error {
 
 	// Enqueue task
 	err := h.queue.Enqueue(service.ScreenshotPayload{
-		JobID:    ss.ID,
-		UserID:   user.ID,
-		URL:      req.URL,
-		Width:    req.Width,
-		Height:   req.Height,
-		Format:   req.Format,
-		FullPage: req.FullPage,
-		Device:   req.Device,
-		WaitFor:  req.WaitFor,
-		DelayMs:  req.DelayMs,
-		DPR:      req.DPR,
-		Quality:  req.Quality,
+		JobID:     ss.ID,
+		UserID:    user.ID,
+		URL:       req.URL,
+		Width:     req.Width,
+		Height:    req.Height,
+		Format:    req.Format,
+		FullPage:  req.FullPage,
+		Device:    req.Device,
+		WaitUntil: req.WaitUntil,
+		WaitFor:   req.WaitFor,
+		DelayMs:   req.DelayMs,
+		DPR:       req.DPR,
+		Quality:   req.Quality,
 	})
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "failed to enqueue job"})
